@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.defha.pageinspector">
+
+    <!-- Developer tool: list installed apps to show their pages/components. -->
+    <!-- INTERNET is ONLY for our ADB client socket to the user's own adbd
+         (default 127.0.0.1:5555, or an address the user typed). Even
+         loopback needs this permission. No server and no external
+         destination is programmed anywhere; nothing is sent anywhere
+         except the ADB endpoint the user confirmed. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission"
+        xmlns:tools="http://schemas.android.com/tools" />
+    <!-- Floating two-line inspector bubble over other apps (special access,
+         granted by the user in system settings). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Optional fallback: current package only, no Activity name
+         (special access, granted by the user in system settings). -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions"
+        xmlns:tools="http://schemas.android.com/tools" />
+    <!-- Short vibration when a recording starts/pauses/ends. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Optional ongoing notification while recording (pause/marker/stop
+         actions). Requested at first recording; recording works without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".InspectorService"
+            android:label="@string/service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
+        </service>
+
+        <!-- Read-only sharing of generated replay .sh scripts. -->
+        <provider
+            android:name=".ShProvider"
+            android:authorities="com.defha.pageinspector.shprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Notification actions for the live recording session. -->
+        <receiver
+            android:name=".RecReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
